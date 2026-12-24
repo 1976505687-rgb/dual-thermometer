@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>双温度计 · A 股配置</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1060px;padding:32px 4%;background:radial-gradient(ellipse at top left,#182946,transparent 65%),#090f1c;color:#edf3ff;font:15px/1.6 system-ui;font-variant-numeric:tabular-nums}
+header,.row,nav,.scale{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+strong,a{color:#61e2c5}h1{font-size:27px;letter-spacing:1px;margin:4px 0 18px}small,p,footer,.scale{color:#a1b3ca;font-size:13px}
+section,article,details{border:1px solid #2b3b55;border-radius:18px;padding:22px;background:#111d30;margin-bottom:16px}
+button,input{color:#dce9fa;font:inherit;background:#0b1526;border:1px solid #304460;padding:7px 12px;border-radius:9px;font-size:13px}button,summary{cursor:pointer}button.on{background:#244c58;color:#7bf4d4;border-color:#367968}input{width:118px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.assets{display:grid;grid-template-columns:repeat(3,1fr);margin:22px 0 14px}.assets div+div{border-left:1px solid #344257;padding-left:15%}
+b{display:block;font-size:clamp(26px,5vw,48px);letter-spacing:-1px}em{font-style:normal;font-size:.5em}
+#bar,.heat{display:flex;height:11px;border-radius:8px;overflow:hidden;gap:3px}.heat{position:relative;overflow:visible;background:linear-gradient(90deg,#41cbb5,#70adef,#f9ce76,#f57678);height:7px;margin:24px 0 8px}
+i{position:absolute;top:-6px;height:19px;width:6px;background:white;border-radius:4px;box-shadow:0 0 0 2px #112039}
+article b{font-size:31px}article p{margin:16px 0 0}#info{margin:14px 0;min-height:24px}canvas{width:100%;height:222px;touch-action:pan-y}footer{padding-bottom:15px}#warn{color:#fbc275}
+@media(max-width:650px){body{padding:18px 12px}.grid{display:block}section,article,details{padding:15px}.assets div+div{padding-left:8%}.assets small{font-size:11px}button{padding:6px 9px}h1{font-size:23px}}
+</style>
+<body data-close="@DATE@"><header><strong>◉　A 股配置 / 双温度计</strong><small>共同收盘日　@DATE@</small></header>
+<h1>成长、价值与现金</h1><p id="warn"></p>
+<section><nav><div id="mode"><button class="on">最新试算</button> <button>月度目标</button></div><label>本金 ¥ <input id="money" type="number" min="0" value="100000"></label></nav>
+<div class="assets" id="assets"></div><div id="bar"></div><p id="caption"></p></section>
+<div class="grid" id="gauges"></div>
+<section><nav><div id="metric"><button class="on">双温度走势</button> <button>仓位走势</button></div><div id="range"><button>近三月</button> <button class="on">近一年</button> <button>三年</button> <button>全部</button></div></nav>
+<div id="info"></div><canvas id="chart" aria-label="历史曲线，移动指针查看日期和数值"></canvas></section>
+<details><summary>计算规则与数据来源</summary>
+<p>市场温度 M 取中证全指近 720 个交易日滚动市盈率分位和股债利差反向分位的平均值。利差为盈利收益率减十年国债收益率。风格温度 S 为成长100 除以价值100 的价格比在 2013 年起至当日的分位。</p>
+<p>M、S 换成 0 到 1 的小数。股票占比 = 80% − 20% × M。股票内部成长占比 = 50% − 20% × S，其余为价值。三项采用最大余数法取整到 0.1%，金额按展示占比估算。回测按月末信号在次月首个交易日收盘调仓。月度目标取数据所在月之前的最后一个交易日。</p>
+<a href="https://www.cnindex.com.cn/">国证指数 980080 / 980081</a>　<a href="https://guzhi.suilang.net/i/000985/">中证全指估值与利差</a>　<a href="https://laolu7259.github.io/style-thermometer/">原始比价温度计</a></details>
+<footer>北京时间 @CHECK@ 检查数据 · 休市或数据延迟时沿用最近共同收盘日。<br>仅作模型参考，不会自动交易。股票仓位始终为 60%–80%，仍可能出现较大亏损。</footer>
+<script>
+const rows=@ROWS@, $=id=>document.getElementById(id),last=rows.at(-1),prev=rows.findLast(x=>x[0].slice(0,7)!=last[0].slice(0,7)),colors=['#a89bff','#4cdabb','#ffc577'],names=['成长100','价值100','现金']
+let mode=0,metric=0,n=243
+if(Date.now()-Date.parse(last[0]+'T15:00:00+08:00')>864e5*3)$('warn').textContent='数据已超过 3 天，请核对休市情况及更新状态。'
+function show(){
+let x=mode?prev:last,w=x.slice(3,6).map(t=>t*10),u=w.map(Math.floor)
+for(let j of [0,1,2].sort((a,b)=>(w[b]%1)-(w[a]%1)).slice(0,1000-u.reduce((a,b)=>a+b)))u[j]++
+$('assets').innerHTML=u.map((t,j)=>'<div style="color:'+colors[j]+'">'+names[j]+'<b>'+(t/10).toFixed(1)+'<em>%</em></b><small>¥ '+Math.round(Math.max(0,+$('money').value)*t/1000).toLocaleString('zh-CN')+'</small></div>').join('')
+$('bar').innerHTML=u.map((t,j)=>'<span style="flex:'+t+';background:'+colors[j]+'"></span>').join('')
+$('caption').textContent=x[0]+' 信号　·　股票合计 '+((1000-u[2])/10).toFixed(1)+'%　·　'+(mode?'按上月末信号，月内保持目标不变':'每日收盘试算，按月调仓请看月度目标')
+$('gauges').innerHTML=['市场温度','风格温度'].map((k,j)=>'<article><div class="row">'+k+'<b style="color:'+colors[1-j]+'">'+x[j+1].toFixed(2)+'°</b></div><div class="heat"><i style="left:'+x[j+1]+'%"></i></div><div class="scale">'+(j?'成长相对低':'估值偏低')+'<span>50</span>'+(j?'成长相对高':'估值偏高')+'</div><p>'+(j?'成长 / 价值比价 '+x[8].toFixed(4)+'　·　股票中成长占 '+(50-.2*x[2]).toFixed(1)+'%':'中证全指 PE '+x[6].toFixed(2)+'　·　股债利差 '+x[7].toFixed(2)+'%')+'</p></article>').join('')
+}
+function draw(px){
+let c=$('chart'),a=rows.slice(-n),w=c.clientWidth,h=222,q=devicePixelRatio;c.width=w*q;c.height=h*q
+let ctx=c.getContext('2d');ctx.scale(q,q)
+let X=i=>31+(w-43)*i/(a.length-1),Y=v=>192-v*1.8,k=px==null?a.length-1:Math.min(a.length-1,Math.max(0,Math.round((px-31)/(w-43)*(a.length-1))))
+ctx.font='12px system-ui';ctx.fillStyle='#99abc3';ctx.strokeStyle='#283950'
+for(let i=0;i<=100;i+=25){ctx.fillText(i,0,Y(i)+4);ctx.beginPath();ctx.moveTo(31,Y(i));ctx.lineTo(w-12,Y(i));ctx.stroke()}
+ctx.fillText(a[0][0],31,216);ctx.fillText(last[0],w-81,216)
+ctx.beginPath();ctx.moveTo(X(k),10);ctx.lineTo(X(k),192);ctx.strokeStyle='#73849d';ctx.stroke()
+$('info').innerHTML='<small>'+a[k][0]+'</small> '+(metric?names:['市场','风格']).map((label,j)=>{
+let col=colors[metric?j:1-j],z=j+(metric?3:1)
+ctx.beginPath();a.forEach((x,i)=>ctx.lineTo(X(i),Y(x[z])));ctx.strokeStyle=col;ctx.lineWidth=1.7;ctx.stroke();ctx.fillStyle=col;ctx.beginPath();ctx.arc(X(k),Y(a[k][z]),4,0,7);ctx.fill()
+return '<small style="color:'+col+'">　'+label+' '+a[k][z].toFixed(1)+(metric?'%':'°')+'</small>'}).join('')
+}
+for(let id of ['range','metric','mode'])Array.from($(id).children).forEach((b,j)=>b.onclick=()=>{for(let t of $(id).children)t.classList.toggle('on',t===b);if(id==='range')n=[61,243,729,rows.length][j];if(id==='mode')mode=j;if(id==='metric')metric=j;show();draw()})
+$('money').oninput=show;$('chart').onpointermove=e=>draw(e.offsetX);$('chart').onpointerleave=()=>draw();window.onresize=()=>draw();show();draw()
+</script></body></html>
