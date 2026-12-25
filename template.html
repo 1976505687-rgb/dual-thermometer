@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>双温度计 · A 股配置</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>双温度计 · A 股与港股</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1060px;padding:32px 4%;background:radial-gradient(ellipse at top left,#182946,transparent 65%),#090f1c;color:#edf3ff;font:15px/1.6 system-ui;font-variant-numeric:tabular-nums}
 header,.row,nav,.scale{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -11,9 +11,33 @@ b{display:block;font-size:clamp(26px,5vw,48px);letter-spacing:-1px}em{font-style
 i{position:absolute;top:-6px;height:19px;width:6px;background:white;border-radius:4px;box-shadow:0 0 0 2px #112039}
 article b{font-size:31px}article p{margin:16px 0 0}#info{margin:14px 0;min-height:24px}canvas{width:100%;height:222px;touch-action:pan-y}footer{padding-bottom:15px}#warn{color:#fbc275}
 @media(max-width:650px){body{padding:18px 12px}.grid{display:block}section,article,details{padding:15px}.assets div+div{padding-left:8%}.assets small{font-size:11px}button{padding:6px 9px}h1{font-size:23px}}
+.markets{display:flex;gap:4px;padding:4px;border-radius:13px;background:#091423;border:1px solid #2b3b55}
+.markets a{padding:6px 19px;color:#b4c2d7;text-decoration:none;font-weight:600;border-radius:9px}
+.markets a[aria-current]{background:#244c58;color:#88f2da}
+header{margin-bottom:21px}header strong{font-size:18px}
+.stamp{color:#adc0d9;font-size:13px}h2{font-size:18px;margin:0}h3{font-size:16px;margin:0}
+.note{margin:4px 0 0}.warning{color:#ffc577}.warning:empty{display:none}
+#hkBar{display:flex;height:10px;gap:0;border-radius:8px;overflow:hidden}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:22px}
+.controls label{display:block;font-size:13px;color:#c9d4e5}
+.controls input{width:100%;accent-color:#61dfc5;cursor:pointer;margin:6px 0 0;padding:0;height:24px}
+output{color:#e4ecff;font-weight:650}
+#hkAssets small{display:block}#hkAssets b{font-size:clamp(24px,5vw,42px)}
+.marketGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.marketGrid article{padding:18px}.marketGrid b{font-size:28px}
+.marketGrid .heat{margin-top:15px}.stats{margin-top:15px;border-top:1px solid #2b3b55;padding-top:7px}
+.stats div{display:flex;justify-content:space-between;margin-top:6px;color:#adbed4;font-size:13px}
+.stats span{color:#edf3ff}.stats .pos{color:#ff9a91}.stats .neg{color:#6fdac2}
+#hkInfo{min-height:28px;margin:14px 0 4px;display:flex;gap:4px 14px;flex-wrap:wrap}
+#hkRange{display:flex;gap:5px;flex-wrap:wrap}.hkHead{margin:22px 0 12px}
+.marketGrid a{font-weight:600;text-decoration:none}.marketGrid a:hover{text-decoration:underline}
+.lineKey:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:6px}
+@media(max-width:760px){.marketGrid{display:block}.marketGrid article{padding:14px 16px;margin-bottom:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr)}.stats div{display:grid;gap:2px}.stats div:last-child{text-align:right}.stats div:nth-child(2){text-align:center}.marketGrid .heat{margin-top:10px}.stats{margin-top:10px}}
+@media(max-width:540px){.markets a{padding:6px 13px}header{margin-bottom:16px}header strong{font-size:16px}.controls{grid-template-columns:1fr;gap:9px;margin-top:16px}#hkAssets{font-size:13px}#hkAssets div:nth-child(2){padding-left:7%}#hkAssets b{font-size:clamp(21px,6.4vw,30px)}#hkInfo small:first-child{width:100%}#hkInfo{gap:2px 9px}#hkInfo small{font-size:12px}.marketGrid small{font-size:12px}input[type=number]{font-size:16px}#hkRange button{padding:6px 10px}}
 </style>
-<body data-close="@DATE@"><header><strong>◉　A 股配置 / 双温度计</strong><small>共同收盘日　@DATE@</small></header>
-<h1>成长、价值与现金</h1><p id="warn"></p>
+<body data-close="@DATE@"><header><strong>◉　双温度计</strong><nav class="markets" aria-label="市场选择"><a id="aLink" href="#a" aria-current="page">A 股</a><a id="hkLink" href="#hk">港股</a></nav></header>
+<main id="mainland"><div class="stamp">A 股　·　共同收盘日　@DATE@</div>
+<h1>成长、价值与现金</h1><p id="warn">@WARN@</p>
 <section><nav><div id="mode"><button class="on">最新试算</button> <button>月度目标</button></div><label>本金 ¥ <input id="money" type="number" min="0" value="100000"></label></nav>
 <div class="assets" id="assets"></div><div id="bar"></div><p id="caption"></p></section>
 <div class="grid" id="gauges"></div>
@@ -24,10 +48,37 @@ article b{font-size:31px}article p{margin:16px 0 0}#info{margin:14px 0;min-heigh
 <p>M、S 换成 0 到 1 的小数。股票占比 = 80% − 20% × M。股票内部成长占比 = 50% − 20% × S，其余为价值。三项采用最大余数法取整到 0.1%，金额按展示占比估算。回测按月末信号在次月首个交易日收盘调仓。月度目标取数据所在月之前的最后一个交易日。</p>
 <a href="https://www.cnindex.com.cn/">国证指数 980080 / 980081</a>　<a href="https://guzhi.suilang.net/i/000985/">中证全指估值与利差</a>　<a href="https://laolu7259.github.io/style-thermometer/">原始比价温度计</a></details>
 <footer>北京时间 @CHECK@ 检查数据 · 休市或数据延迟时沿用最近共同收盘日。<br>仅作模型参考，不会自动交易。股票仓位始终为 60%–80%，仍可能出现较大亏损。</footer>
+</main>
+<main id="hongKong" hidden>
+<div class="stamp">港股　·　共同净值日　@HKDATE@</div>
+<h1>港股科技与现金</h1><p class="warning" id="hkWarn">@HKWARN@</p>
+<section>
+<nav><h2>港股预算试算</h2><label>预算 ¥ <input type="number" id="hkMoney" min="0" max="1000000000000" inputmode="decimal" value="10000"></label></nav>
+<p class="note">独立于 A 股本金。输入计划用于港股的钱，拖动滑块调整分配。</p>
+<div class="assets" id="hkAssets" aria-live="polite"></div><div id="hkBar"></div>
+<div class="controls">
+<label><span class="row">基金内比例 <output id="hkRatio"></output></span><input type="range" id="split" min="0" max="100" value="60" aria-label="基金中南方恒生科技占比"></label>
+<label><span class="row">港股预算中预留现金 <output id="hkCash"></output></span><input type="range" id="reserve" min="0" max="100" value="0" aria-label="港股预算中现金占比"></label>
+</div>
+<p class="note">60 / 40 是试算示例。两只基金持仓重叠，不能靠同时买入分散行业风险。温度变化不会自动调仓。</p>
+</section>
+<div class="hkHead"><h2>近一年净值温度</h2><p class="note">温度越低，当前净值在近一年内的位置越低。低温也可能继续下跌。</p></div>
+<div class="marketGrid" id="hkCards"></div>
+<section><nav><h2>区间涨跌幅</h2><div id="hkRange"><button>近一月</button><button>近三月</button><button class="on">近一年</button><button>全部</button></div></nav>
+<div id="hkInfo"></div><canvas id="hkChart" aria-label="三只基金从区间起点算起的涨跌幅，拖动查看历史数据"></canvas>
+<p class="note">华夏恒生 ETF 联接 A 用于对照港股大盘，不计入上方预算。</p></section>
+<details><summary>港股计算规则与数据来源</summary>
+<p>使用天天基金公布的人民币基金净值。QDII 净值一般晚于市场收盘公布，取三只基金都有数据的日期。港股、A 股的更新日期可能不同。</p>
+<p>温度为近 12 个月内低于当前复权净值的天数，加上相等天数的一半，再除以样本天数并乘 100。它只反映历史价格位置，不衡量市盈率或未来上涨概率。</p>
+<p>涨跌幅从所选区间起点算起，起点遇休市取此前最近的共同净值日。距高点表示当前净值相对近一年最高点的变化。分红或折算日按披露的日涨跌幅衔接。全部走势从 2024-07-30 起展示。</p>
+<p>两只科技基金按扣除预留现金后的比例分配。未考虑交易费、限购和申赎暂停。金额只在浏览器内计算，刷新后恢复示例。</p>
+<a href="https://fund.eastmoney.com/020988.html">南方恒生科技 020988</a>　<a href="https://fund.eastmoney.com/021633.html">招商中证香港科技 021633</a>　<a href="https://fund.eastmoney.com/000071.html">华夏恒生 000071</a></details>
+<footer>北京时间 @CHECK@ 检查数据 · 净值日以各市场标注为准。<br>仅供研究和预算试算，港股科技波动较大，基金人民币净值还受汇率影响。</footer>
+</main>
 <script>
 const rows=@ROWS@, $=id=>document.getElementById(id),last=rows.at(-1),prev=rows.findLast(x=>x[0].slice(0,7)!=last[0].slice(0,7)),colors=['#a89bff','#4cdabb','#ffc577'],names=['成长100','价值100','现金']
 let mode=0,metric=0,n=243
-if(Date.now()-Date.parse(last[0]+'T15:00:00+08:00')>864e5*3)$('warn').textContent='数据已超过 3 天，请核对休市情况及更新状态。'
+if(Date.now()-Date.parse(last[0]+'T15:00:00+08:00')>864e5*3)$('warn').textContent+='数据已超过 3 天，请核对休市情况及更新状态。'
 function show(){
 let x=mode?prev:last,w=x.slice(3,6).map(t=>t*10),u=w.map(Math.floor)
 for(let j of [0,1,2].sort((a,b)=>(w[b]%1)-(w[a]%1)).slice(0,1000-u.reduce((a,b)=>a+b)))u[j]++
@@ -50,5 +101,87 @@ ctx.beginPath();a.forEach((x,i)=>ctx.lineTo(X(i),Y(x[z])));ctx.strokeStyle=col;c
 return '<small style="color:'+col+'">　'+label+' '+a[k][z].toFixed(1)+(metric?'%':'°')+'</small>'}).join('')
 }
 for(let id of ['range','metric','mode'])Array.from($(id).children).forEach((b,j)=>b.onclick=()=>{for(let t of $(id).children)t.classList.toggle('on',t===b);if(id==='range')n=[61,243,729,rows.length][j];if(id==='mode')mode=j;if(id==='metric')metric=j;show();draw()})
-$('money').oninput=show;$('chart').onpointermove=e=>draw(e.offsetX);$('chart').onpointerleave=()=>draw();window.onresize=()=>draw();show();draw()
+$('money').oninput=show;$('chart').onpointermove=e=>draw(e.offsetX);$('chart').onpointerleave=()=>draw();show()
+const hkRows=@HKROWS@
+const hkLast=hkRows.at(-1), titles=['南方恒生科技','招商中证香港科技','华夏恒生'], tickers=['020988','021633','000071']
+const hkNames=['恒生科技','香港科技','恒生大盘'], palette=['#b3a4ff','#61e2c5','#ffc577']
+const fmtHK=v=>v.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})
+const pct=v=>(v>0?'+':'')+v.toFixed(2)+'%'
+if(Date.now()-Date.parse(hkLast[0]+'T16:00:00+08:00')>864e5*3)$('hkWarn').textContent+='净值已超过 3 天，请核对休市和披露情况。'
+function budget(){
+  const split=+$('split').value,cash=+$('reserve').value
+  const weights=[(100-cash)*split,(100-cash)*(100-split),cash*100]
+  const cents=Math.round(Math.min(1e12,Math.max(0,+$('hkMoney').value))*100)
+  const amounts=weights.map(x=>Math.floor(cents*(x/10000)))
+  let left=cents-amounts.reduce((a,b)=>a+b)
+  const order=[0,1,2].sort((a,b)=>(cents*(weights[b]/10000)-amounts[b])-(cents*(weights[a]/10000)-amounts[a]))
+  for(let i=0;i<left;i++)amounts[order[i]]++
+  $('hkRatio').textContent='南方 '+split+'% · 招商 '+(100-split)+'%'
+  $('hkCash').textContent=cash+'%'
+  $('hkAssets').innerHTML=weights.map((x,i)=>'<div style="color:'+palette[i]+'">'+[...hkNames.slice(0,2),'现金'][i]+'<small>'+(tickers.slice(0,2)[i]||'预留')+'</small><b>'+Number((x/100).toFixed(2))+'<em>%</em></b><small>¥ '+fmtHK(amounts[i]/100)+'</small></div>').join('')
+  $('hkBar').innerHTML=weights.map((x,i)=>'<span style="width:'+x/100+'%;background:'+palette[i]+'"></span>').join('')
+}
+for(const id of ['split','reserve','hkMoney']) $(id).oninput=budget
+budget()
+function cutoff(months){
+  let [y,m,d]=hkLast[0].split('-').map(Number)
+  let day=Math.min(d,new Date(Date.UTC(y,m-months,0)).getUTCDate())
+  return new Date(Date.UTC(y,m-months-1,day)).toISOString().slice(0,10)
+}
+function interval(months){
+  if(!months)return hkRows
+  const start=cutoff(months)
+  return hkRows.slice(Math.max(0,hkRows.findLastIndex(r=>r[0]<=start)))
+}
+const year=interval(12), since=cutoff(12)
+function stat(label,v){
+  return '<div>'+label+'<span class="'+(v<0?'neg':v>0?'pos':'')+'">'+pct(v)+'</span></div>'
+}
+$('hkCards').innerHTML=titles.map((title,i)=>{
+  const j=i+4,values=year.filter(r=>r[0]>=since).map(r=>r[j]),end=hkLast[j]
+  const temp=100*values.reduce((s,v)=>s+(v<end?1:v===end?.5:0),0)/values.length
+  return '<article><div class="row"><div><a href="https://fund.eastmoney.com/'+tickers[i]+'.html" style="color:'+palette[i]+'">'+title+' ↗</a><br><small>'+tickers[i]+' · '+(i===2?'大盘对照':'联接 A')+' · 净值 '+hkLast[i+1].toFixed(4)+'</small></div><b>'+temp.toFixed(1)+'°</b></div>'+
+    '<div class="heat"><i style="left:calc('+temp+'% - 3px)"></i></div><div class="scale"><span>低位</span><span>50</span><span>高位</span></div><div class="stats">'+
+    stat('上一净值日涨跌',(end/hkRows.at(-2)[j]-1)*100)+stat('近一年',(end/year[0][j]-1)*100)+stat('距一年高点',(end/Math.max(...values)-1)*100)+'</div></article>'
+}).join('')
+let hkPeriod=12
+function hkDraw(px){
+  const canvas=$('hkChart'), w=canvas.clientWidth,h=222,q=window.devicePixelRatio||1
+  if(!w)return
+  const data=interval(hkPeriod),N=data.length
+  const series=hkNames.map((_,i)=>data.map(r=>(r[4+i]/data[0][4+i]-1)*100))
+  const lo=Math.floor(Math.min(...series.flat())/5)*5,hi=Math.ceil(Math.max(...series.flat())/5)*5||5
+  const X=i=>44+(w-54)*i/(N-1),Y=v=>188-174*(v-lo)/(hi-lo)
+  const k=px==null?N-1:Math.max(0,Math.min(N-1,Math.round((px-44)*(N-1)/(w-54))))
+  canvas.width=w*q;canvas.height=h*q
+  const ctx=canvas.getContext('2d');ctx.scale(q,q);ctx.font='11px system-ui';ctx.fillStyle='#a1b3ca'
+  function line(x,y,x1,y1,color){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x1,y1);ctx.strokeStyle=color;ctx.stroke()}
+  for(let step=0;step<=4;step++){
+    const v=lo+(hi-lo)*step/4
+    ctx.fillText(+v.toFixed(1)+'%',0,Y(v)+4);line(44,Y(v),w-10,Y(v),'#2a3b53')
+  }
+  line(44,Y(0),w-10,Y(0),'#627892')
+  ctx.fillText(data[0][0],44,214);ctx.fillText(hkLast[0],w-73,214);line(X(k),12,X(k),190,'#7085a0')
+  ctx.lineWidth=1.8
+  $('hkInfo').innerHTML='<small>'+data[k][0]+'</small>'+series.map((s,j)=>{
+    ctx.beginPath();ctx.setLineDash(j===2?[5,4]:[])
+    s.forEach((v,i)=>ctx.lineTo(X(i),Y(v)));ctx.strokeStyle=palette[j];ctx.stroke()
+    ctx.fillStyle=palette[j];ctx.beginPath();ctx.arc(X(k),Y(s[k]),3.5,0,7);ctx.fill()
+    return '<small class="lineKey" style="color:'+palette[j]+'">'+hkNames[j]+' '+pct(s[k])+'</small>'
+  }).join('')
+}
+Array.from($('hkRange').children).forEach((b,i)=>b.onclick=()=>{
+  for(const t of $('hkRange').children)t.classList.toggle('on',t===b)
+  hkPeriod=[1,3,12,0][i];hkDraw()
+})
+$('hkChart').onpointermove=e=>hkDraw(e.offsetX)
+$('hkChart').onpointerleave=()=>hkDraw()
+function market(){
+  const hk=location.hash==='#hk'
+  $('mainland').hidden=hk;$('hongKong').hidden=!hk
+  $(hk?'hkLink':'aLink').setAttribute('aria-current','page')
+  $(hk?'aLink':'hkLink').removeAttribute('aria-current')
+  hk?hkDraw():draw()
+}
+window.onresize=market;window.onhashchange=market;market()
 </script></body></html>
