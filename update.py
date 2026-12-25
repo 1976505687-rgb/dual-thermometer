@@ -157,7 +157,7 @@ def index_history(source):
         return dict(zip(CODES,pool.map(load,CODES)))
 
 def build():
-    source=previous_build()
+    source=previous_build() or gzip.decompress((root/'market.gz').read_bytes()).decode('utf8')
     rows,warn=load_market(source,'rows',11,mainland)
     hk,hkwarn=load_market(source,'hkRows',7,hong_kong)
     history=index_history(source)
@@ -170,11 +170,29 @@ def build():
     tmp=target.with_suffix('.tmp')
     tmp.write_text(html,encoding='utf8')
     tmp.replace(target)
-if __name__=='__main__':
-    try:
-        build()
-    except Exception:
-        (root/'last-error.log').write_text(str(now)+'\n'+traceback.format_exc(),encoding='utf8')
-        raise
-    else:
-        (root/'last-error.log').unlink(missing_ok=True)
+import gzip,navfeed,shutil
+def publish():
+    target.parent.mkdir(exist_ok=True)
+    offline='--offline' in sys.argv
+    if not offline:
+        try:
+            build()
+        except Exception:
+            traceback.print_exc()
+            print('::warning::Keeping the last market snapshot')
+    if not target.exists():
+        page=previous_build() or gzip.decompress((root/'market.gz').read_bytes()).decode('utf8')
+        target.write_text(page,encoding='utf8')
+    page=target.read_text(encoding='utf8')
+    if 'portfolio.html#account' not in page:
+        page=page.replace('<div class="tools">','<div class="tools"><a style="display:inline-flex;align-items:center;background:#62dfc6;color:#092322;font-size:13px;font-weight:700;padding:8px 10px;border-radius:9px;white-space:nowrap;text-decoration:none" href="portfolio.html#account">我的持仓 ↗</a>',1)
+    if 'id="mobile6"' not in page:
+        page=page.replace('</head>','<style id="mobile6">@media(max-width:600px){.mast{flex-wrap:wrap;gap:10px}.mast .tools{flex-wrap:wrap}.tools a{font-size:12px!important}.tools button{padding:6px 8px}}</style></head>')
+    target.write_text(page,encoding='utf8')
+    data=navfeed.encode(navfeed.build(offline=offline)) if not offline else gzip.decompress((root/'quotes.json.gz').read_bytes()).decode('utf8')
+    (target.parent/'funds.json').write_text(data,encoding='utf8')
+    fundpage=(root/'portfolio.html').read_text(encoding='utf8').replace('__FUND_NAV_DATA__',data)
+    (target.parent/'portfolio.html').write_text(fundpage,encoding='utf8')
+    for name in ['均衡档逐日净值.csv','长周期回测.csv','滚动收益.csv']:
+        shutil.copyfile(root/name,target.parent/name)
+if __name__=='__main__':publish()
