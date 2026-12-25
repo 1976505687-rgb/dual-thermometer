@@ -1,5 +1,6 @@
 """Build a self-contained dashboard from public closing data. Python 3.10+, curl."""
 import json, subprocess, sys, os, traceback, re
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from datetime import datetime, timedelta, timezone, date
 from bisect import bisect_left, bisect_right, insort
@@ -81,7 +82,11 @@ def previous_build():
     if target.exists(): return target.read_text(encoding='utf8')
     if '--offline' in sys.argv: return ''
     try:
-        return fetch('https://1976505687-rgb.github.io/dual-thermometer/').decode('utf-8')
+        full_name=os.getenv('GITHUB_REPOSITORY','')
+        if not re.fullmatch(r'[a-zA-Z0-9-]+/[a-zA-Z0-9._-]+',full_name): return ''
+        owner,repo=full_name.split('/')
+        path='' if repo.lower()==owner.lower()+'.github.io' else repo+'/'
+        return fetch(f'https://{owner.lower()}.github.io/{path}').decode('utf-8')
     except Exception:
         return ''
 
@@ -108,13 +113,57 @@ def load_market(source,label,width,loader):
         print('::warning::Using previous '+label+' data: '+str(exc))
         return old,'本次更新失败，暂用上次成功的数据。'
 
+CODES='sh000300 sh000001 sz399006 hkHSI hkHSTECH hkHSCEI us.INX us.NDX us.IXIC hf_XAU sh518880 usGLD.AM'.split()
+def bars_valid(bars,code):
+    if not 310<=len(bars)<=600: return False
+    for i,(d,op,close,high,low) in enumerate(bars):
+        if date.fromisoformat(d).isoformat()!=d or d>now.date().isoformat(): return False
+        if not all(type(x) in (int,float) and 0<x<1e7 for x in (op,close,high,low)): return False
+        if low>min(op,close)+.05 or high<max(op,close)-.05: return False
+        if i and (bars[i-1][0]>=d or abs(close/bars[i-1][2]-1)>.40): return False
+    return code!='us.NDX' or bars[-1][2]>1000
+
+def index_history(source):
+    stored={}
+    old=re.search(r'const historyData=(\{[^\n]+\})\s*;',source)
+    if old:
+        try: stored=json.loads(old[1])
+        except ValueError: pass
+    def load(code):
+        try:
+            previous=stored.get(code,[])
+            if not bars_valid(previous,code): previous=[]
+        except (ValueError,TypeError,IndexError,AttributeError): previous=[]
+        try:
+            if code=='hf_XAU':
+                raw=(root/'data'/'sina').read_bytes() if '--offline' in sys.argv else fetch(
+                    'https://stock2.finance.sina.com.cn/futures/api/jsonp.php/var%20data=/GlobalFuturesService.getGlobalFuturesDailyKLine?symbol=XAU')
+                day=json.JSONDecoder().raw_decode(raw.decode('utf8').split('=(',1)[1])[0]
+                bars=[[r['date'],*[float(r[k]) for k in ('open','close','high','low')]] for r in day[-550:]]
+            else:
+                raw=(root/'data'/('k'+code)).read_bytes() if '--offline' in sys.argv else fetch(
+                    'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param='+code+',day,,,550,'+('' if code in CODES[10:] else 'qfq'))
+                # The nested qt field may identify a different instrument. Use only day.
+                day=json.loads(raw)['data'][code]['day']
+                bars=[[r[0],*map(float,r[1:5])] for r in day][-550:]
+            if not bars_valid(bars,code) or (previous and previous[-1][0]>bars[-1][0]):
+                raise ValueError('Unexpected daily series')
+            print(code,bars[-1])
+            return bars
+        except Exception as exc:
+            print('::warning::'+code+' snapshot unavailable: '+str(exc))
+            return previous
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        return dict(zip(CODES,pool.map(load,CODES)))
+
 def build():
     source=previous_build()
     rows,warn=load_market(source,'rows',11,mainland)
     hk,hkwarn=load_market(source,'hkRows',7,hong_kong)
+    history=index_history(source)
     def encode(data): return json.dumps(data,separators=(',',':'),allow_nan=False)
     html=(root/'template.html').read_text(encoding='utf8')
-    for key,value in {'ROWS':encode(rows),'DATE':rows[-1][0],'WARN':warn,'HKROWS':encode(hk),
+    for key,value in {'HISTORY':encode(history),'ROWS':encode(rows),'DATE':rows[-1][0],'WARN':warn,'HKROWS':encode(hk),
                       'HKDATE':hk[-1][0],'HKWARN':hkwarn,'CHECK':now.strftime('%Y-%m-%d %H:%M')}.items():
         html=html.replace('@'+key+'@',value)
     target.parent.mkdir(exist_ok=True)
