@@ -330,19 +330,79 @@ header nav{overflow-x:auto;white-space:nowrap}
 #indexState{font-size:12px;color:#8edfcf}
 @media(max-width:560px){#brief>.head{position:relative;margin-bottom:15px}#brief #refresh8{position:absolute;right:0;bottom:-6px;min-height:26px;padding:3px 8px;font-size:12px}#brief .head #asof{margin-top:6px;max-width:calc(100% - 82px)}}
 
+#overview9{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px;align-items:stretch;font-variant-numeric:tabular-nums}
+#overview9 #indexLead{display:flex;flex-direction:column;justify-content:center;min-width:0}
+#overview9 #indexLead h1{line-height:1.3;margin:12px 0 9px;font-size:clamp(23px,2.1vw,30px)}
+#overview9 #indexLead p{margin:2px 0 3px;line-height:1.7}
+#overview9 #indexLead small{line-height:1.75}
+#weekly{min-width:0;background:#102233;border:1px solid #2b485e;padding:16px 21px 14px;border-radius:15px}
+.top9,#total9,.top9 label{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.top9 b{font-size:16px;color:#eef7ff}
+.top9 label,#total9,#alert9,.line9 small{font-size:12px;color:#b5cbdd}
+#weekly #monthly9{width:116px;height:36px;padding:6px 10px;font-size:16px;color:#e6faff;border-radius:8px;border:1px solid #456779;background:#0a1825;appearance:textfield;margin:0}
+#monthly9::-webkit-inner-spin-button,#monthly9::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#monthly9::placeholder{color:#9ab4c5;font-size:14px}
+#weekly #monthly9:focus{outline:2px solid #6be6d0;outline-offset:2px}
+#weekly #monthly9[aria-invalid=true]{border-color:#ffb080}
+#total9{padding:8px 0 10px;gap:4px 10px}
+#total9 strong{font-size:21px;color:var(--mint);margin-left:4px}
+.line9{display:grid;grid-template-columns:45px 1fr auto;align-items:center;gap:6px;border-top:1px solid #294051;padding:7px 0;color:#a8c0d1;font-size:13px}
+.line9>span{font-weight:600;color:#d9e4f1}
+.line9 b{font-size:14px;text-align:right}
+.line9 a{color:#d1e6f3;font-weight:600;overflow-wrap:anywhere}
+.line9 small{display:block;margin-top:2px}
+#weekly .go9 b,#weekly .go9 a{color:#78ecd3}
+#alert9{padding-top:6px;border-top:1px solid #294051}
+#alert9.warn9{color:#ffc485}
+#rules9{font-size:13px;line-height:1.8;color:#c5daea;margin:10px 2px 0}
+#rules9 summary,#indexLead summary{font-size:13px;color:#acd2e8;cursor:pointer;line-height:1.7;padding:4px 0}
+#rules9 summary:hover,#indexLead summary:hover,#rules9 a,.indexCard details a{color:var(--mint)}
+#rules9 p{font-size:13px;margin:7px 0}
+#overview9 .risk9{color:#f2cea1}
+.history9{padding:9px 0 3px;color:#bfd4e5;font-size:12px}
+#overview9 #indexLead .history9 p{font-size:12px;color:#b7ccdc}
+.history9>b{display:block;padding:6px 0;color:#e8f2fb}
+.case9{display:flex;justify-content:space-between;gap:5px;border-top:1px solid #345360;font-size:12px;line-height:1.7;padding:5px 0}
+.case9 span:last-child{text-align:right}
+#overview9:has(details[open]){align-items:start}
+@media(max-width:1000px){#weekly{padding:14px 16px}#overview9{gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}#overview9 #indexLead{padding:15px}}
+@media(max-width:850px){#overview9{grid-template-columns:1fr}#overview9 #indexLead h1{margin:6px 0}#overview9 .terms8{margin-top:6px}#rules9{margin-top:5px}}
+@media(max-width:540px){
+ #weekly{padding:13px 14px 12px}.top9 b{font-size:15px}.top9 label{gap:4px}
+ #weekly #monthly9{width:100px}
+ #total9{padding:7px 0}.line9{grid-template-columns:34px 1fr auto;gap:5px;padding:6px 0}
+ .line9 a{font-size:13px}.line9 b{font-size:13px}#total9 strong{font-size:18px}#total9 span:first-child{font-size:13px}
+ #rules9 summary{font-size:12px}.case9{flex-wrap:wrap}.indexCard .case9 span:last-child{text-align:left}
+}
+@media(max-width:440px){.top9 b{width:100%}.top9 label{width:100%;justify-content:flex-start;gap:10px}.top9 label #monthly9{flex:1;min-width:0}#overview9 #indexLead h1{font-size:22px}}
 </style></head>
 <body>
 <header><div class="wrap"><a class="brand" href="#brief"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#66e0cc"/><path d="M7 23V17M13 23V10M19 23V14M25 23V7" stroke="#092425" stroke-width="3"/></svg>Market Lens <i>by Allyn</i></a>
 <nav><a href="#brief">大盘</a><a href="#account">我的持仓</a><a href="#signals">市场环境</a><a href="#heat">温度计</a><a href="#plan">调仓</a><a href="#risk">体检</a><a href="#test">回测</a><a href="#lab5">建仓</a><a href="#algo">算法</a><a class="quote" href="index.html" target="_blank" rel="noopener">看盘 ↗</a></nav></div></header>
 <main>
 <section id="brief"><div class="row head"><div class="flex"><h2>三地大盘</h2><span class="chip g" id="asof"></span><button id="mlLaunch" type="button" aria-controls="mlTour" aria-expanded="false"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M10 5Q7 2 2 4V16Q7 14 10 17Q13 14 18 16V4Q13 2 10 5V17"/></svg>新手导览</button></div><button id="refresh8" type="button">检查更新</button></div>
-<div id="indexLead"></div><div id="indexGrid"></div>
+<div id="overview9">
+ <div id="indexLead"></div>
+ <div id="weekly" aria-label="每周买入计划">
+  <div class="top9"><b id="date9"></b><label for="monthly9">月预算（元）<input id="monthly9" type="number" inputmode="decimal" min="0" step="0.01" max="1000000000000" placeholder="自己填写" autocomplete="off" aria-describedby="alert9"></label></div>
+  <div aria-live="polite" aria-atomic="true"><div id="total9"></div><div id="regions9"></div><div id="alert9"></div></div>
+ </div>
+</div>
+<details id="rules9"><summary>每周买多少？查看预算、限购和持仓规则</summary>
+ <p id="math9"></p>
+ <p>只用 5 年以上不用的闲钱。按北京时间，周末预览下周，工作日看本周。月初未到第一个周一先预览。每周一看最新收盘，交易前再核实一次，当天不能买就跳过。若已在别处买过，请扣掉已买部分，避免重复。本页不读取实际成交，不自动下单。</p>
+ <p>同一市场两个指数都达标时，按页面顺序优先沪深300、恒生指数、标普500。每个指数固定列一只跟踪它的人民币场外基金，方便按金额买，不按业绩排名。按<a href="https://fund.eastmoney.com/Fund_sgzt_bzdm.html" target="_blank" rel="noopener noreferrer">天天基金申购状态</a>核对起购额和单日上限，有暂停、数据对不上或金额不够就留现金。交易以基金公司和购买平台当日确认为准，限额要扣除当天已用部分。</p>
+ <p>跨境基金会受汇率影响。场内基金成交价可能比基金净值贵，买不到时不追价替代。金额包含申购费，实际买到的份额要等确认。</p>
+ <p><b id="account9"></b> 月预算和<a href="#account">我的持仓</a>里的每月可追加金额同步，仅保存在当前浏览器。它和调仓页的新增资金分开计算，同一笔钱只填一次。没有记录的其他投资无法核对。</p>
+</details>
+<div id="indexGrid"></div>
 <div class="row"><span id="indexStamp"></span><span id="indexState" role="status"></span></div>
 <details id="method8"><summary>怎样判断低位？看数据来源与限制</summary>
-<p>先看跌幅。用最新收盘点位和近 240 个交易日的最高收盘点位比较，至少低 10% 才满足第一项。再看估值。把市盈率与最近 720 个有效读数从低到高排，位置低于 25% 才满足第二项。两项同时满足才提示“低位关注”。这两个门槛用于筛选观察对象，不是经过验证的最佳买点。</p>
+<p>先看跌幅。用最新收盘点位和近 240 个交易日的最高收盘点位比较，至少低 10% 才满足第一项。再看估值。把市盈率与最近 720 个有效读数从低到高排，位置低于 25% 才满足第二项。两项同时满足并且数据复核通过才给出买入信号。这是筛选规则，无法预测底部。</p>
 <p>估值位置为 10%，表示自身过去约九成的读数更高。这个百分比不是上涨概率。市盈率低也可能是市场预计盈利会下降。指数可能继续跌，不能据此判断底部或直接下单。</p>
-<p>指数收盘来自腾讯财经。估值参考<a href="https://guzhi.suilang.net/" target="_blank" rel="noopener">随浪估值</a>。美股以最近一次更新的盈利为基础，按美元指数收盘点位推算，基准超过 31 天不再推算。报价超过 7 天、缺少同日估值或数据未对齐时不作低位判断。</p>
-<p>上方显示各地指数点位，日涨跌与上一交易日收盘相比。纳斯达克100偏科技，不能代表美股全市场。下方配置分析使用人民币基金等替代品，受汇率及分红影响，涨跌可能不同。低位提醒不改变调仓规则。数据按现有发布任务每天检查两次，非实时行情。</p></details>
+<p>指数收盘来自腾讯财经。估值参考<a href="https://guzhi.suilang.net/" target="_blank" rel="noopener">随浪估值</a>。美股按最近可用的盈利水平和最新美元指数点位推算。估值来自单一来源，可能修订。美股盈利基准距收盘日超过 14 天、收盘超过 4 天、缺少同日估值或网站超过 36 小时未更新时，不给买入信号。</p>
+<p>用新浪财经复核沪深300，用 Yahoo Finance 复核其余指数。收盘日期要一致，最新收盘和近 240 个交易日最高收盘的差异均不能超过 0.05%，两边对是否跌满 10% 也必须一致。历史记录用复核来源的价格和随浪估值回看，未复原当时的限购情况。</p>
+<p>上方显示各地指数点位，日涨跌与上一交易日收盘相比。纳斯达克100偏科技，不能代表美股全市场。下方配置分析使用人民币基金等替代品，受汇率及分红影响，涨跌可能不同。周计划仅用于新增预算，原有调仓规则单独展示。数据按现有发布任务每天检查两次，非实时行情。</p></details>
 <details id="more8"><summary>查看持仓分析、基金走势和配置方案</summary>
 <div class="row side8"><h2>个人配置</h2><div class="flex"><span id="quickTitle" class="muted">风险档位</span><div class="buttons" id="quick"></div></div></div>
 <div id="daily5"></div>
@@ -368,7 +428,7 @@ header nav{overflow-x:auto;white-space:nowrap}
   <div class="pro-form">
    <label>最多承受亏损（元）<input id="loss" type="number" min="0" placeholder="选填，取较严的限制"></label>
    <label>三年内用款（元）<input id="reserveCash" type="number" min="0" value="0"></label>
-   <label>每月可追加（元）<input id="saving" type="number" min="0" value="0"></label>
+   <label>每月可追加（元，与周计划同步）<input id="saving" type="number" min="0" value="0"></label>
    <label>风险约束<select id="guard"><option value="on">按预算限制风险仓位</option><option value="off">仅查看原方案</option></select></label>
   </div>
   <div class="row spaced"><div class="buttons"><button id="analyze" class="primary">分析我的持仓 ↓</button><a href="#plan">看调仓试算</a><a href="#risk">查看风险贡献</a></div><small>不会下单 · 不读取外部账户</small></div>
@@ -757,6 +817,7 @@ function syncBook(){
  sums.forEach((v,j)=>$('amt'+j).value=v)
 }
 function useBook(x,example=false){
+ $('monthly9').dataset.editing=''
  demo=example;book=x;if(!demo&&!book.rows.length)book.rows.push(newRow())
  const def={tier:'1',strat:'14',cost:'0.001',years:'5',extra:example?'5000':'0',limit:'20',guard:'on',loss:'',saving:'0',reserveCash:'0'}
  for(const k of fieldNames){
@@ -796,7 +857,7 @@ function wireAccount(){
  $('demoBtn').onclick=()=>{const x=empty5();x.rows=demoAmounts.map((a,n)=>newRow(n,a)).filter(r=>val5(r)>0);useBook(x,true)}
  $('myBtn').onclick=loadBook
  $('analyze').onclick=()=>{editBook();$('diagnosis').scrollIntoView()}
- for(const k of ['loss','reserveCash','saving','guard'])$(k).oninput=refresh
+ for(const k of ['loss','reserveCash','saving','guard'])$(k).oninput=()=>{if(k==='saving')$('monthly9').dataset.editing='';refresh()}
  $('exp').onclick=()=>{if(demo)return alert('请先切回我的账户。');saveBook();const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(book)],{type:'application/json'}));a.href=url;a.download='MarketLens-'+today5()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}
  $('imp').onclick=()=>$('fileIn').click()
  $('fileIn').onchange=async e=>{const f=e.target.files[0];if(!f)return
@@ -1208,44 +1269,200 @@ const indexNames={B:'沪深300',O:'上证指数',H:'恒生指数',E:'恒生中�
 const indexCode={B:'000300',O:'000001',H:'HSI',E:'HSCEI',S:'SP500',Q:'NDX'}
 const indexTicker={B:'000300',O:'000001',H:'HSI',E:'HSCEI',S:'S&P 500',Q:'NDX · 偏科技'}
 const lowRule={drop:10,rank:25}
+// Each market has one RMB fund example. A low index alone cannot authorize a purchase.
+const options9={
+ B:['460300','华泰柏瑞沪深300ETF联接A'], O:['100053','富国上证指数ETF联接A'],
+ H:['000071','华夏恒生ETF联接A'], E:['110031','易方达恒生国企ETF联接(QDII)A(人民币份额)'],
+ S:['050025','博时标普500ETF联接A'], Q:['016452','南方纳斯达克100指数发起(QDII)A']
+}
+const links9={B:'https://finance.sina.com.cn/realstock/company/sh000300/nc.shtml',
+ O:'000001.SS',H:'%5EHSI',E:'%5EHSCE',S:'%5EGSPC',Q:'%5ENDX'}
+const iso9=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d
+const day9=d=>iso9(d)&&new Date(d).getUTCDay()%6!==0
+const fresh9=d=>day9(d)&&dayAge(d)>=0&&dayAge(d)<=4
+const nice9=d=>Number(d.slice(5,7))+'月'+Number(d.slice(-2))+'日'
+const cash9=n=>money(n)+' 元'
+const out9=(url,label)=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>'
+function source9(k,q,v,deep){
+ const stamp=feed6.brief?.checked
+ const hour=(Date.now()-Date.parse(stamp?.toString().replace(' ','T')+':00+08:00'))/3600000
+ if(!/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(stamp)||!(hour>=-.25&&hour<=36))return '网站超过 36 小时未核实数据，或设备时间不对。'
+ if(!fresh9(q.date)||q.date>stamp.slice(0,10))return '收盘日期异常或超过 4 天。'
+ if('SQ'.includes(k)&&(!day9(v.anchor)||v.anchor>q.date||dayAge(v.anchor)-dayAge(q.date)>14))return '美股估值缺少近 14 天内的盈利基准。'
+ const c=q.check
+ if(!c||c.source!==(k==='B'?'sina':'yahoo')||c.date!==q.date||c.saved||
+    !Number.isFinite(c.close)||!Number.isFinite(c.peak)||!(c.peak>=c.close&&c.close>0))return '另一来源缺少同日收盘价或高点，先等核对。'
+ if(Math.abs(c.close/q.close-1)>.0005||Math.abs(c.peak/q.peak-1)>.0005||
+    deep!==(100*(1-c.close/c.peak)+1e-10>=lowRule.drop))return '两处数据不同，可能影响判断，先等核对。'
+ return ''
+}
+function example9(k){
+ const [code,name]=options9[k],p=feed6.brief?.funds?.[code],nav=feed6.items?.[code]
+ const label=name.replace('发起(QDII)','').replace('(QDII)','').replace('(人民币份额)','')
+ const unavailable=reason=>({code,label,reason})
+ if(!p||!nav||p.name!==name||nav[0]!==name||!fresh9(p.date)||!fresh9(p.asof)||p.asof<p.date||
+    nav[2]!==p.date||!Number.isFinite(p.nav)||p.nav<=0||p.nav!==nav[3]||p.saved)return unavailable('基金净值或申购状态待核对')
+ if(p.state==='paused')return unavailable('这只基金暂停申购')
+ const min=Math.ceil(p.minimum),max=Math.floor(p.maximum)
+ if(!['open','limited'].includes(p.state)||![p.maximum,p.minimum].every(Number.isFinite)||
+    !(min>0&&max>=min&&max<=1e12)||(p.state==='limited'&&max>=1e10))return unavailable('起购金额或限额待核对')
+ const info='起购 '+cash9(min)+(p.state==='limited'||max<1e10?'，单日上限 '+cash9(max):'')
+ return {code,label,min,max,info,reason:''}
+}
+function reference9(x){
+ const {k,q}=x,c=q?.check
+ const url=k==='B'?links9[k]:'https://finance.yahoo.com/quote/'+links9[k]+'/history/'
+ const check=c&&iso9(c.date)&&Number.isFinite(c.close)&&Number.isFinite(c.peak)?
+  '<p>复核来源为 '+out9(url,k==='B'?'新浪财经':'Yahoo Finance')+'。'+c.date+' 收盘 '+money(c.close,2)+' 点，近一年最高收盘 '+money(c.peak,2)+' 点。</p>':''
+ const f=example9(k)
+ return check+'<p>场外基金示例 · '+out9('https://fundf10.eastmoney.com/jjfl_'+f.code+'.html',f.label+' '+f.code)+'。'+(f.reason||f.info)+'。</p>'
+}
+function cases9(x,n){
+ const h=x?.q?.history
+ if(!x?.ready||!h||h.to!==x.q.date||!iso9(h.from)||!Array.isArray(h[n]))return []
+ return h[n].filter(a=>Array.isArray(a)&&a.length===5&&a.slice(0,3).every(day9)&&h.from<=a[0]&&a[0]<a[1]&&a[1]<a[2]&&a[2]<=h.to&&a.slice(3).every(Number.isFinite)&&a[4]<=0&&a[4]>=-100&&a[4]<=a[3])
+}
+function history9(x){
+ const list=n=>{
+  const samples=cases9(x,n)
+  return '<b>'+n+' 个交易日 · '+samples.length+' 次完整记录</b>'+(samples.length?
+    samples.map(a=>'<div class="case9"><span>'+a[0]+' 触发<br>'+a[1]+' 至 '+a[2]+'</span><span>期末 '+lensPct(a[3])+'<br>途中最低 '+lensPct(a[4])+'</span></div>').join(''):'<p>还没有走完整段时间的记录。</p>')
+ }
+ return !x.ready||!iso9(x.q.history?.from)?'<p>没有可核实的历史记录。</p>':
+  '<div class="history9"><p>从 '+x.q.history.from+' 起，按相同跌幅和估值门槛回看。各期限分别跳过重叠时段。</p>'+list(240)+list(1200)+
+  '<p>从信号后下一个收盘算起，途中最低也和起点比。只看指数点位，不计汇率、分红、费用和限购。历史数据可能修订，不能当作周计划收益或未来胜率。</p></div>'
+}
+function week9(today=today5()){
+ const time=Date.parse(today),day=86400000,offset=(new Date(time).getUTCDay()+6)%7
+ let monday=time-offset*day
+ const iso=t=>new Date(t).toISOString().slice(0,10)
+ if(offset>4||iso(monday).slice(0,7)!==today.slice(0,7))monday+=7*day
+ const start=iso(monday),month=start.slice(0,7)
+ let count=0
+ for(let t=Date.parse(month+'-01');iso(t).startsWith(month);t+=day)if(new Date(t).getUTCDay()===1)count++
+ return {start,month,count,preview:start>today}
+}
+function budget9(){
+ const el=$('monthly9')
+ if(el.validity.badInput||el.value!==''&&(!/^\d+(\.\d{1,2})?$/.test(el.value)||Number(el.value)>1e12))return null
+ return Math.floor(Number(el.value))
+}
+function guard9(){
+ if(demo)return '示例账户仅作演示，请切回我的账户。'
+ if(readError)return '本机账户读取失败，请先核对持仓。'
+ if(num('years')<5)return '资金使用期限少于 5 年，暂停这份长期计划。'
+ if(pause6()||missing5)return '持仓有缺失、未分类或过期，请先核对。'
+ if(num('extra')>0)return '调仓页也填了新增资金。若要按周计划买，请先把那一栏归零，避免重复。'
+ if(review.block&&total5)return '账户调仓试算已暂停，请先看持仓页的原因。'
+ if(policy5.on&&(num('reserveCash')>total5+.005||total5&&current[10]*total5+.005<num('reserveCash')))return '请先留足账户里计划要用的现金。'
+ if(policy5.on&&(num('limit')<=0||$('loss').value!==''&&!num('loss')||total5&&simulate(current).bad*total5>policy5.cap+.01))return '账户风险超过设定上限，先留现金。'
+ return ''
+}
+function room9(x,j){
+ if(!total5||review.block)return Infinity
+ const idx={H:2,Q:5,S:6}[x.k]
+ const gap=group(target)[j]-group(current)[j]
+ const specific=idx==null?Infinity:target[idx]-current[idx]
+ return Math.max(0,Math.floor(total5*Math.min(gap,specific)+1e-6))
+}
+function plan9(rows,w,budget){
+ const stop=guard9()||(budget===null?'预算请填非负金额，最多两位小数。':budget===0&&$('monthly9').value!==''?'可用预算不足 1 元，暂不买入。':'')
+ const cap=Math.floor((budget||0)/w.count),share=Math.floor(cap/3)
+ const lines=indexGroups.map(([market,ids],j)=>{
+  const all=arr(ids).map(k=>rows.find(x=>x.k===k)),x=all.find(a=>a.low)
+  const row={market,x,amount:0,reason:''}
+  if(!x){
+   row.reason=all.some(a=>!a.ready)?'数据待核对':all.every(a=>a.deep)?'估值还不够低':all.every(a=>!a.deep)?'跌幅还不够大':'没有同时达标'
+   return row
+  }
+  const f=row.fund=example9(x.k),room=room9(x,j)
+  if(stop)row.reason='计划暂停'
+  else if(f.reason)row.reason=f.reason
+  else if(room<f.min)row.reason=room?'仓位余量不够起购':'现有仓位已达目标'
+  else if(budget&&share<f.min)row.reason='这份预算不足起购金额 '+cash9(f.min)
+  else if(!budget)row.pending=true
+  else row.amount=Math.min(share,f.max,room)
+  return row
+ })
+ const spend=sum(lines.map(x=>x.amount))
+ return {lines,stop,cap,share,spend,cash:cap-spend}
+}
+function renderWeekly(rows){
+ const el=$('monthly9')
+ if(document.activeElement!==el&&(!el.dataset.editing||demo))el.value=num('saving')?$('saving').value:''
+ const budget=budget9(),w=week9(),p=plan9(rows,w,budget)
+ const pending=p.lines.some(r=>r.pending)
+ $('date9').textContent=(w.preview?'下周预览':'本周计划')+' · '+nice9(w.start)+' 周一'
+ el.setAttribute('aria-invalid',String(budget===null))
+ const total=pending?'填写预算后计算':cash9(p.spend)
+ const reserve=budget?'周额度 '+cash9(p.cap)+' · 留现金 '+cash9(p.cash):pending?'每个市场最多用月预算的 1/'+w.count*3:'其余资金留现金'
+ put('total9','<span>计划买入 <strong>'+total+'</strong></span><span>'+reserve+'</span>')
+ const render=r=>{
+  const f=r.fund
+  const action=r.pending?(f.max<1e6?'最多 '+cash9(f.max):'最多 1/'+w.count*3):cash9(r.amount)
+  const desc=f?out9('https://fundf10.eastmoney.com/jjfl_'+f.code+'.html',f.label+' '+f.code):r.reason
+  const sub=f?(r.reason||f.info+(r.amount&&r.amount<p.share&&r.amount<f.max?' · 已按仓位缺口缩减':'')):''
+  return '<div class="line9'+(r.pending||r.amount?' go9':'')+'"><span>'+r.market+'</span><div>'+desc+(sub?'<small>'+sub+'</small>':'')+'</div><b>'+action+'</b></div>'
+ }
+ put('regions9',p.lines.map(render).join(''))
+ $('alert9').textContent=p.stop||((w.preview?'周一再核对，每周只买一次。':'这周买过就不再买。')+'信号消失或买不了就留现金。')
+ $('alert9').classList.toggle('warn9',!!p.stop)
+ $('math9').textContent=Number(w.start.slice(5,7))+' 月有 '+w.count+' 个周一。月预算除以 '+w.count+'，再平分给三个市场，金额向下取整到元。'+(budget?'每个市场这周最多用 '+cash9(p.share)+'。':'')+'每个市场一周只买一次，未用的钱保留，不挪给别的市场。'
+ $('account9').textContent=total5?'已按账户的地区目标比例核对现有仓位，最多补到当前缺口。':'没有已计价持仓，金额仅按新增预算计算。'
+}
+$('monthly9').addEventListener('input',()=>{
+ const el=$('monthly9')
+ el.dataset.editing=budget9()===null||el.value==='0'?'1':''
+ if(budget9()!==null)$('saving').value=el.value||'0'
+ renderWeekly(arr('BOHESQ').map(indexView))
+ if(budget9()!==null)saveBook()
+})
+$('monthly9').addEventListener('change',()=>{if(budget9()!==null)refresh()})
 function indexView(k){
  const q=feed6.brief?.indices?.[k],v=q?.valuation
  const quote=!!q&&recentDate(q.date)&&!q.saved&&Number.isFinite(q.close)&&q.close>0&&Number.isFinite(q.peak)&&q.peak>=q.close&&Number.isFinite(q.day)&&Number.isFinite(q.r20)&&Array.isArray(q.line)&&q.line.length===240&&q.line.every(x=>Number.isFinite(x)&&x>0)&&q.line.at(-1)===q.close&&Math.max(...q.line)===q.peak
  const valued=quote&&v?.date===q.date&&!v.saved&&Number.isFinite(v.rank)&&v.rank>=0&&v.rank<=100&&Number.isFinite(v.pe)&&v.pe>0
  const draw=quote?100*(1-q.close/q.peak):0
  const deep=quote&&draw+1e-10>=lowRule.drop,cheap=valued&&v.rank<lowRule.rank
- const low=deep&&cheap
- const state=!quote?'报价待更新':!valued?'估值待更新':low?'低位关注':cheap?'估值偏低':deep?'跌幅较大':'正常观察'
- return {k,name:indexNames[k],q,v,quote,valued,draw,deep,cheap,low,state}
+ const issue=valued?source9(k,q,v,deep):''
+ const ready=valued&&!issue,low=ready&&deep&&cheap
+ const state=!quote?'报价待更新':!valued?'估值待更新':issue?'等待复核':low?'买入信号':cheap?'估值偏低':deep?'跌幅较大':'正常观察'
+ return {k,name:indexNames[k],q,v,quote,valued,draw,deep,cheap,low,state,ready,issue}
 }
 function indexReason(x){
  const {quote,valued,deep,cheap,low,q,v}=x
  if(!quote)return '缺少近期完整收盘记录，暂不判断。'
  if(!valued)return '还没有与收盘日对齐的估值，本次不作低位判断。'
- if(low)return '跌幅和估值都到了观察区。'+(q.r20>0?'近 20 个交易日已有回升，仍需留意再次下跌。':'近 20 个交易日还没回升，低位也可能继续跌。')
+ if(x.issue)return x.issue
+ if(low)return '跌幅和估值都达标。'+(q.r20>0?'近 20 个交易日已有回升，仍需留意再次下跌。':'近 20 个交易日还没回升，低位也可能继续跌。')
  if(cheap)return '估值偏低，但离近期高点还不到 '+lowRule.drop+'%。'
  if(deep)return '跌幅够大，估值'+(v.rank>=75?'仍偏高。':'还没进入较低的四分之一。')
  return '跌幅和估值都没达到低位条件。'
 }
 function showIndices(){
  const rows=arr('BOHESQ').map(indexView)
- const selected=rows.filter(x=>x.low),ready=rows.filter(x=>x.valued)
+ const selected=rows.filter(x=>x.low),ready=rows.filter(x=>x.ready)
  const dates=rows.filter(x=>x.quote).map(x=>x.q.date).sort()
- const headline=selected.length?selected.map(x=>x.name).join('、')+' 进入低位观察区':
-  ready.length===6?'暂无指数同时满足两项条件':ready.length?'已核实的指数暂未满足两项条件':'等待新的收盘和估值数据'
  const subject=selected[0],largest=ready.slice().sort((a,b)=>b.draw-a.draw)[0]
- const reason=subject?subject.name+'从近一年高点回落 '+pct(subject.draw,2)+'，'+(subject.v.anchor?'推算':'')+'估值比过去约 '+pct(100-subject.v.rank,1)+' 的时候低。':
-  largest?largest.name+'离高点最远，已回落 '+pct(largest.draw,2)+'。'+indexReason(largest):'数据不足，暂不做低位判断。'
- const risk=selected.length&&selected.every(x=>x.k==='Q')?'只有偏科技的纳指100达标，不能据此判断整个美股市场都便宜。':'低位也可能继续下跌。'
+ const headline=selected.length?(selected.length>2?selected.length+' 个指数出现买入信号':selected.map(x=>x.name).join('、')+' 触发低位信号'):
+  ready.length===6?'这周先留现金':ready.length?'已核实的指数都未达标':'数据待核对，先留现金'
+ const reason=subject?subject.name+'从近一年高点跌了 '+pct(subject.draw,2)+'，'+(subject.v.anchor?'推算':'')+'估值比过去约 '+pct(100-subject.v.rank,1)+' 的时候低。':
+  largest?largest.name+'跌得最多，已回落 '+pct(largest.draw,2)+'。'+indexReason(largest):rows.find(x=>x.issue)?.issue||'缺少可交叉核对的收盘和估值数据。'
+ const risk=selected.some(x=>x.k==='Q')?'纳指100偏科技，不能代表整个美股市场。':''
+ const history=cases9(subject,240)
+ const worst=history.length?Math.min(...history.map(a=>a[3])):null
+ const wasOpen=$('indexLead').querySelector('details[open]')?.dataset.index
  $('asof').textContent=dates.length?'收盘 '+dates[0]+(dates[0]===dates.at(-1)?'':' 至 '+dates.at(-1)):'报价待核对'
  $('asof').className='chip '+(ready.length===6?'g':'y')
- put('indexLead','<div class="tag8">低位提醒 <span>'+selected.length+' 项达标 · '+ready.length+'/6 可判断</span></div><h1>'+headline+'</h1><p>'+reason+'</p>'+
+ put('indexLead','<div class="tag8">买入信号 <span>'+selected.length+' 项达标 · '+ready.length+'/6 已核对</span></div><h1>'+headline+'</h1><p>'+reason+'</p>'+
   '<div class="terms8"><span>从高点跌至少 '+lowRule.drop+'%</span><span>估值处于最低的 '+lowRule.rank+'%</span></div>'+
-  '<small>'+risk+' 这是一条观察提醒，不代表已经见底。'+(ready.length<6?' 缺数据的指数已排除。':'')+'</small>')
+  '<small>'+(subject?.v.anchor?'按 '+subject.v.anchor+' 的盈利水平推算。':'')+risk+'低位也可能继续跌。'+(ready.length<6?' 数据不全的指数已排除。':'')+'</small>'+
+  (subject?'<details data-index="'+subject.k+'" '+(wasOpen===subject.k?'open':'')+'><summary class="risk9">'+subject.name+' · '+(history.length?'持有约一年，共 '+history.length+' 次'+(worst<0?'，最差跌了 '+pct(-worst,1):'，查看明细'):'完整样本不足，查看历史')+'</summary>'+history9(subject)+'</details>':''))
+ renderWeekly(rows)
  const opened=new Set(arr($('indexGrid').querySelectorAll('details[open]')).map(el=>el.dataset.symbol))
  const make=x=>{
   const {k,name,q,v,quote,valued,draw,deep,cheap,low,state}=x
-  const status=low?'lit':!valued?'dim':deep||cheap?'half':''
+  const status=low?'lit':!x.ready?'dim':deep||cheap?'half':''
   const line=quote?spark(q.line.filter((_,n)=>n%2===1)):''
   const multiple=valued?(v.anchor?'推算 ':'')+v.pe.toFixed(2)+' 倍':'—'
   return '<article class="indexCard '+status+'"><div class="row"><b>'+name+'</b><span class="state8">'+state+'</span></div>'+
@@ -1256,7 +1473,7 @@ function showIndices(){
    '<details data-symbol="'+k+'" '+(opened.has(k)?'open':'')+'><summary>为什么这样判断？</summary><p>'+indexReason(x)+'</p>'+
    (quote?'<p>近 20 个交易日 '+lensPct(q.r20)+'。近 240 个交易日最高收盘 '+money(q.peak,2)+' 点（'+esc(q.peakDate)+'）。</p>':'')+
    (valued?'<p>市盈率 '+multiple+'，比自身近 720 期约 '+pct(100-v.rank,1)+' 的记录低。'+(v.anchor?'按 '+esc(v.anchor)+' 的盈利水平推算。':'')+'</p>':'')+
-   '<a href="https://guzhi.suilang.net/i/'+indexCode[k]+'/" target="_blank" rel="noopener">核对估值来源 ↗</a></details></article>'
+   reference9(x)+'<a href="https://guzhi.suilang.net/i/'+indexCode[k]+'/" target="_blank" rel="noopener noreferrer">核对估值来源 ↗</a>'+history9(x)+'</details></article>'
  }
  put('indexGrid',indexGroups.map(([market,ids])=>'<div class="region8"><div class="row regionTitle8"><strong>'+market+'</strong><small>'+rows.filter(x=>ids.includes(x.k)&&x.low).length+' 项达标</small></div>'+arr(ids).map(k=>make(rows.find(r=>r.k===k))).join('')+'</div>').join(''))
  $('indexStamp').textContent='数据检查于 '+(feed6.brief?.checked||'—')+'（北京时间） · 各市场按当地收盘日显示'
@@ -1743,7 +1960,7 @@ const start=one('#mlLaunch'),words=one('#mlWords'),stepper=one('#mlStep')
 let pos=0,spot=null
 const showW=v=>pct(v*100,2)
 const chapters=[
- ['三地大盘','#indexLead',()=> '先看有没有指数同时满足两个条件：离近一年高点跌至少 10%，估值处于自己历史较低的四分之一。点“为什么这样判断”可以查看具体数字。'],
+ ['三地大盘','#indexLead',()=> '填入每月可追加的预算。只有指数从近一年高点跌了至少 10%，估值也在自身较低的四分之一，才可能安排本周买入。点“为什么这样判断”可以核对数据和历史记录。'],
  ['先看三个数','.hero',()=> '中间的 <b>'+pct(sum(target.slice(0,7))*100)+'</b> 是 A 股、港股和美股合计。再加黄金 '+showW(target[7])+'，剩下 <b>'+showW(sum(target.slice(8)))+'</b> 用于防守。这张图展示执行目标。'+(demo?'左边用的是示例持仓。':'左边只依据你填写的金额试算。')+' 展开“查看具体原因”能看到每项的涨跌和历史排名。'],
  ['为什么日期不同','#brief .hero',()=> '日行情看各自的收盘日期，月度配置看完整月份。历史回测截至 <b>'+D.end+'</b>，日期不会随今日报价延长。'],
  ['如何挑选方案','#choices',()=>{const r=results(0)[i];return '第一张是长周期对照，<b>已选</b>标出当前方案。'+D.labels[i]+' 的全期年化为 '+pct(r.cagr,2)+'，最大回撤 '+pct(r.dd,2)+'。点击卡片可切换，点“查看分项仓位”能看每项资产的目标。'}],
@@ -1764,7 +1981,7 @@ const chapters=[
  ['是不是太集中','#risk',()=> '点“当前持仓”“执行目标”或“模拟调整后”切换检查对象。两只港股科技基金近期收益相关性为 <b>'+D.corr[3][4].toFixed(3)+'</b>，接近 1 表示走势同步。这不是股票重叠比例。下方压力测试是假设情景。'],
  ['要等多久才回本','#lxJourney',()=>{const r=results()[i];return '从 '+r.peak+' 到 '+r.low+' 跌了 '+r.fallDays+' 天。再从谷底算起，'+(r.back?'用了 '+r.rise+' 天才第一次回本。':'截至区间末已等 '+r.rise+' 天，仍未回本。')+' 这是最大跌幅那次经历。'}],
  ['怎样读回测','#test',()=>{const r=results()[i];return '<b>'+D.labels[i]+'</b> 在所选区间的年化收益为 '+pct(r.cagr,2)+'，最大回撤 '+pct(r.dd,2)+'，有 '+r.trades+' 个月发生交易。可以切换净值和回撤图。2024 年 8 月以前，港股科技仓位以恒生宽基替代。'}],
- ['日常查看顺序','#brief',()=> '<b>先看三地大盘是否出现低位提醒，需要时再展开个人配置，核对自己的仓位缺口。</b> 不熟悉的词可以随时点旁边的 ?。导览结束后会保留刚才的选择和输入。']
+ ['日常查看顺序','#brief',()=> '<b>先看买入信号、周计划和申购上限，再核对自己的仓位缺口。</b> 不熟悉的词可以随时点旁边的 ?。导览结束后会保留刚才的选择和输入。']
 ]
 stepper.innerHTML=chapters.map(([name],n)=>'<option>'+(n+1)+' / '+chapters.length+'　'+name+'</option>').join('')
 function report(){

@@ -142,7 +142,7 @@ VALUATIONS = {'B':'000300','A':'000985','H':'HSI','X':'HSTECH','Q':'NDX','S':'SP
 BENCHMARKS = {'Q':'^NDX','S':'^GSPC'}
 
 
-def valuation(raw, code, cutoff, index=None, keep=None):
+def valuation(raw, code, cutoff, index=None, keep=None, anchors=None):
     o = json.loads(raw)
     if o['code'] != code:
         raise ValueError('wrong valuation series')
@@ -161,6 +161,8 @@ def valuation(raw, code, cutoff, index=None, keep=None):
                 anchor = day
             if anchor and (date.fromisoformat(day)-date.fromisoformat(anchor)).days <= 31:
                 daily[day] = pe[anchor]*close/index[anchor]
+                if anchors is not None:
+                    anchors[day] = anchor
         pe = daily
     values = list(pe.values())[-720:]
     if len(values) < 720:
@@ -266,6 +268,136 @@ INDEX_CODES = {'B':'sh000300', 'O':'sh000001', 'H':'hkHSI', 'E':'hkHSCEI', 'S':'
 INDEX_PE = {**VALUATIONS, 'O':'000001', 'E':'HSCEI'}
 
 
+SECONDARY = {'O':'000001.SS', 'H':'^HSI', 'E':'^HSCE', 'S':'^GSPC', 'Q':'^NDX'}
+
+
+# Fixed RMB examples, independent of the visitor's local account.
+FUND_CODES = {'B':'460300','O':'100053','H':'000071','E':'110031','S':'050025','Q':'016452'}
+
+
+def fund_terms(blob, today):
+    """Parse public subscription status as data. Do not reuse yesterday's limits on error."""
+    result = {}
+    try:
+        text = blob.decode('utf-8-sig')
+        def read_array(key):
+            pos = re.search(r'\b'+key+r':\s*',text).end()
+            return json.JSONDecoder().raw_decode(text,pos)[0]
+        days = [date.fromisoformat(d) for d in read_array('showday')]
+        if len(days)!=2 or not days[1] < days[0] <= today or (today-days[0]).days > 4:
+            raise ValueError('old or invalid status dates')
+        seen = set()
+        for a in read_array('datas'):
+            if not isinstance(a,list) or len(a)!=13 or a[0] not in FUND_CODES.values():
+                continue
+            code = a[0]
+            if code in seen:
+                result.pop(code,None)
+                continue
+            seen.add(code)
+            try:
+                nav_day = next(d for d in days if d.strftime('%m-%d') == a[4])
+                if (today-nav_day).days > 4 or not 0 < float(a[3]) < 10000:
+                    continue
+                row = dict(name=a[1], date=str(nav_day), nav=float(a[3]), asof=str(days[0]))
+                if a[5] == '暂停申购':
+                    row['state'] = 'paused'
+                elif a[5] in ('开放申购','限大额') and a[11]=='1' and a[6]=='开放赎回':
+                    start, limit = float(a[8]),float(a[9])
+                    if not 0 < start <= limit <= 1e12 or (a[5]=='限大额' and limit>=1e10):
+                        continue
+                    row.update(state='limited' if a[5]=='限大额' else 'open',
+                               minimum=start, maximum=limit)
+                else:
+                    continue
+                result[code] = row
+            except (TypeError,StopIteration,ValueError,ArithmeticError):
+                continue
+    except (TypeError,ValueError,AttributeError,IndexError):
+        print('::warning::Cannot validate subscription limits')
+        return {}
+    print('Fund purchase checks:', {k:r['state'] for k,r in result.items()})
+    return result
+
+
+
+def check_prices(key, raw, now):
+    """Second feed uses index prices, never a fund NAV or currency conversion."""
+    if key == 'B':
+        rows = [(r['day'],float(r['close'])) for r in json.loads(raw['checkB'])]
+    else:
+        blob = raw[('usd' if key in BENCHMARKS else 'check')+key]
+        response = json.loads(blob)['chart']['result'][0]
+        meta = response['meta']
+        currency = 'USD' if key in 'SQ' else 'HKD' if key in 'HE' else 'CNY'
+        if meta['symbol'] != SECONDARY[key] or meta['currency'] != currency:
+            raise ValueError('wrong reference series')
+        px = response['indicators']['quote'][0]['close']
+        rows = [(datetime.fromtimestamp(t,timezone.utc).date().isoformat(),c)
+                for t,c in zip(response['timestamp'],px,strict=True) if c is not None]
+    today = now.date()
+    allow_today = key not in 'SQ' and now.hour >= (17 if key in 'HE' else 16)
+    return series(((d,v) for d,v in rows if d<str(today) or (d==str(today) and allow_today)),today)
+
+
+def past_signals(closes, multiples, anchors=None):
+    """Check the first qualifying close, enter at the NEXT close, never overlap periods."""
+    from bisect import bisect_right
+    pe_days = sorted(multiples)
+    pe = [multiples[d] for d in pe_days]
+    days = sorted(closes)
+    prices = [closes[d] for d in days]
+    breaks = [0]
+    for i in range(1,len(days)):
+        missing = (date.fromisoformat(days[i])-date.fromisoformat(days[i-1])).days > 18
+        breaks.append(breaks[-1] + int(missing or abs(prices[i]/prices[i-1]-1) > .4))
+    # Require both a full price window and 720 already available PE observations.
+    first = None
+    signals = []
+    for j in range(239, len(days)):
+        day = days[j]
+        n = bisect_right(pe_days,day)
+        if n < 720 or pe_days[n-1] != day or breaks[j] != breaks[j-239]:
+            continue
+        if anchors is not None and (day not in anchors or
+                (date.fromisoformat(day)-date.fromisoformat(anchors[day])).days > 14):
+            continue
+        if first is None:
+            first = day
+        if prices[j] <= .90*max(prices[j-239:j+1]) and percentile(pe[n-720:n]) < 25:
+            signals.append(j)
+    result = {'from':first,'to':days[-1]}
+    for horizon in (240,1200):
+        samples = []
+        next_free = 0
+        for j in signals:
+            start = j+1
+            end = start+horizon
+            if j < next_free or end >= len(prices):
+                continue
+            if breaks[j] != breaks[end]:
+                continue
+            samples.append([days[j],days[start],days[end],
+                            round((prices[end]/prices[start]-1)*100,2),
+                            round((min(prices[start:end+1])/prices[start]-1)*100,2)])
+            next_free = end+1
+        result[str(horizon)] = samples
+    return result
+
+
+def check_index(key, raw, now, row, multiples, anchors):
+    reference = check_prices(key,raw,now)
+    day = max(reference)
+    last = reference[day]
+    peak = max(list(reference.values())[-240:])
+    row['check'] = dict(source='sina' if key=='B' else 'yahoo', date=day,
+                        close=round(last,5), peak=round(peak,5))
+    if day != row['date'] or abs(last/row['close']-1)>.0005 or abs(peak/row['peak']-1)>.0005:
+        return
+    row['history'] = past_signals(reference,multiples,anchors)
+
+
+
 def broad_indices(history, raw, now):
     output = {}
     today = now.date()
@@ -288,9 +420,12 @@ def broad_indices(history, raw, now):
                 idx = yahoo(raw['usd'+k], BENCHMARKS[k], today)
                 if last not in idx or abs(idx[last]/prices[last]-1) > .002:
                     raise ValueError('index sources disagree')
-            estimates = valuation(raw['val'+k], INDEX_PE[k], last, idx)
+            valuation_history = {}
+            anchors = {} if idx is not None else None
+            estimates = valuation(raw['val'+k], INDEX_PE[k], last, idx, valuation_history, anchors)
             if estimates['date'] == last:
                 row['valuation'] = estimates
+                check_index(k, raw, now, row, valuation_history[INDEX_PE[k]][0], anchors)
         except (TypeError, KeyError, ValueError, IndexError, AttributeError, ArithmeticError) as exc:
             print('::warning::Index observation unavailable', symbol, type(exc).__name__)
     print('Indices:', {k:(v['date'],v.get('valuation',{}).get('rank')) for k,v in output.items()})
@@ -333,6 +468,13 @@ def build(page, now, get, previous=None, base="2026-11"):
     end_ts = int(datetime(today.year, today.month, today.day, tzinfo=timezone.utc).timestamp())
     for k, ticker in BENCHMARKS.items():
         urls['usd'+k] = 'https://query1.finance.yahoo.com/v8/finance/chart/'+ticker+'?interval=1d&period1=1451606400&period2='+str(end_ts)
+    urls['dealing'] = ('https://fund.eastmoney.com/Data/Fund_JJJZ_Data.aspx?'
+                       't=8&page=1,50000&js=reData&sort=fcode,asc')
+    urls['checkB'] = ('https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/'
+                      'CN_MarketData.getKLineData?symbol=sh000300&scale=240&ma=no&datalen=5000')
+    for k in 'OHE':
+        urls['check'+k] = ('https://query1.finance.yahoo.com/v8/finance/chart/'+SECONDARY[k]+
+                           '?interval=1d&period1=1262304000&period2='+str(end_ts))
     urls['fed'] = 'https://www.federalreserve.gov/releases/h10/hist/dat00_ch.htm'
     def download(k):
         try:
@@ -340,7 +482,10 @@ def build(page, now, get, previous=None, base="2026-11"):
                 try:
                     response = get(urls[k])
                     symbol = urls[k].split('/')[-1].split('?')[0]
-                    yahoo(response, symbol, today)
+                    if k.startswith('check'):
+                        check_prices(k[-1],{k:response},now)
+                    else:
+                        yahoo(response, symbol, today)
                     return response
                 except Exception:
                     return get(urls[k].replace('query1.finance.yahoo.com','query2.finance.yahoo.com'))
@@ -360,7 +505,8 @@ def build(page, now, get, previous=None, base="2026-11"):
     for k, code in [('G','480080'),('V','480081')]:
         accept(k, lambda: cn(k,code))
 
-    result = dict(checked=now.strftime('%Y-%m-%d %H:%M'), items={}, indices=broad_indices(history,raw,now))
+    result = dict(checked=now.strftime('%Y-%m-%d %H:%M'), items={}, indices=broad_indices(history,raw,now),
+                  funds=fund_terms(raw['dealing'],today))
     try:
         fx = h10(raw['fed'])
         if max(fx) >= str(today) or (today-date.fromisoformat(max(fx))).days > 18:
