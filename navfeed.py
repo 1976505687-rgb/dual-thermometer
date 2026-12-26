@@ -13,11 +13,12 @@ def value(s,pattern):
  return json.JSONDecoder().raw_decode(s,re.search(pattern,s).end())[0]
 def encode(o):
  return json.dumps(o,ensure_ascii=False,allow_nan=False,separators=(',',':')).replace('<',r'\u003c')
-def build(seed=False,offline=False):
+def build(seed=False,offline=False,previous=None):
  now=datetime.now(TZ)
  today=now.date()
  def validcode(k):return isinstance(k,str) and re.fullmatch('[0-9]{6}',k)
  rows={}
+ received=set()
  def offer(code,name,kind,day=None,price=None,rate=None):
   if not validcode(code):return
   if code not in rows:rows[code]=[str(name)[:90],str(kind)[:50],None,None,None]
@@ -31,7 +32,10 @@ def build(seed=False,offline=False):
    if not 0<n<10000:return
    try:x=float(str(rate).strip('%'))
    except:x=None
-   row[2:]=[day,n,x if x is not None and math.isfinite(x) and abs(x)<150 else None]
+   rate=x if x is not None and math.isfinite(x) and abs(x)<150 else None
+   if rate is None and day==row[2] and n==row[3]:rate=row[4]
+   row[2:]=[day,n,rate]
+   received.add(code)
   except (TypeError,ValueError):pass
  def restore(o):
   for c,r in o['items'].items():
@@ -41,7 +45,10 @@ def build(seed=False,offline=False):
  repo=os.getenv('GITHUB_REPOSITORY','')
  if re.fullmatch('[A-Za-z0-9-]+/[A-Za-z0-9_.-]+',repo) and not offline:
   owner,project=repo.split('/')
-  try:restore(json.loads(get('https://'+owner.lower()+'.github.io/'+project+'/funds.json')))
+  try:
+   prior=json.loads(get('https://'+owner.lower()+'.github.io/'+project+'/funds.json'))
+   restore(prior)
+   if previous is not None and isinstance(prior.get('brief'),dict):previous.update(prior['brief'])
   except Exception:print('::warning::Previous fund bundle unavailable')
  src={
  'list':'https://fund.eastmoney.com/js/fundcode_search.js',
@@ -57,7 +64,9 @@ def build(seed=False,offline=False):
     f.parent.mkdir(exist_ok=True);b=get(src[k]);f.write_bytes(b);return b
    return get(src[k])
   except Exception:return None
+ received.clear()
  success=[]
+ bulk=False
  with ThreadPoolExecutor(5) as ex:
   for k,b in zip(src,ex.map(download,src)):
    if not b:continue
@@ -85,12 +94,13 @@ def build(seed=False,offline=False):
      x=value(s,r'\bData_netWorthTrend\s*=\s*')[-1]
      name=value(s,r'fS_name\s*=\s*')
      offer(k,name,'',datetime.fromtimestamp(x['x']/1000,TZ).date().isoformat(),x['y'],x.get('equityReturn'))
+    if k in ('all.txt','rank') and len(received)>=10000:bulk=True
     success.append(k)
    except Exception as err:print('::warning::'+k+' parse failed '+type(err).__name__)
  priced=sum(r[3] is not None for r in rows.values())
  if priced<15000:raise ValueError('Insufficient public NAV coverage')
- if not any(k in success for k in ('all.txt','rank')):print('::warning::Bulk feeds unavailable; keeping dated values')
- result=dict(items=rows,checked=now.strftime('%Y-%m-%d %H:%M'),priced=priced,bulk='all.txt' in success or 'rank' in success)
+ if not bulk:print('::warning::Bulk feeds unavailable; keeping dated values')
+ result=dict(items=rows,checked=now.strftime('%Y-%m-%d %H:%M'),priced=priced,bulk=bulk,received=len(received))
  if seed:base.write_bytes(gzip.compress(encode(result).encode()))
  print('NAVs',priced,'with dates,',len(success),'sources',[(k,rows[k][2:4]) for k in CORE[:7]])
  return result

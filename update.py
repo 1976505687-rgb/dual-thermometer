@@ -170,7 +170,7 @@ def build():
     tmp=target.with_suffix('.tmp')
     tmp.write_text(html,encoding='utf8')
     tmp.replace(target)
-import gzip,navfeed,shutil
+import gzip,navfeed,shutil,briefing
 def publish():
     target.parent.mkdir(exist_ok=True)
     offline='--offline' in sys.argv
@@ -189,9 +189,22 @@ def publish():
     if 'id="mobile6"' not in page:
         page=page.replace('</head>','<style id="mobile6">@media(max-width:600px){.mast{flex-wrap:wrap;gap:10px}.mast .tools{flex-wrap:wrap}.tools a{font-size:12px!important}.tools button{padding:6px 8px}}</style></head>')
     target.write_text(page,encoding='utf8')
-    data=navfeed.encode(navfeed.build(offline=offline)) if not offline else gzip.decompress((root/'quotes.json.gz').read_bytes()).decode('utf8')
+    portfolio=(root/'portfolio.html').read_text(encoding='utf8')
+    if offline:
+        data=gzip.decompress((root/'quotes.json.gz').read_bytes()).decode('utf8')
+    else:
+        previous={}
+        feed=navfeed.build(previous=previous)
+        sample=json.JSONDecoder().raw_decode(portfolio.split('const D=',1)[1])[0]
+        try:
+            feed['brief']=briefing.build(page,now,navfeed.get,previous,sample['signal'][1][:7])
+        except Exception:
+            traceback.print_exc()
+            print('::warning::Daily analysis unavailable. Publishing NAVs without market rankings.')
+            feed['brief']=dict(items={},values={},complete=False)
+        data=navfeed.encode(feed)
     (target.parent/'funds.json').write_text(data,encoding='utf8')
-    fundpage=(root/'portfolio.html').read_text(encoding='utf8').replace('__FUND_NAV_DATA__',data)
+    fundpage=portfolio.replace('__FUND_NAV_DATA__',data)
     (target.parent/'portfolio.html').write_text(fundpage,encoding='utf8')
     for name in ['均衡档逐日净值.csv','长周期回测.csv','滚动收益.csv']:
         shutil.copyfile(root/name,target.parent/name)
