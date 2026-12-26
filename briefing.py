@@ -261,6 +261,44 @@ def event_chain(previous, data, multiples, today, base):
 
 
 
+# Use index closes here. The account model continues to use RMB fund returns.
+INDEX_CODES = {'B':'sh000300', 'O':'sh000001', 'H':'hkHSI', 'E':'hkHSCEI', 'S':'us.INX', 'Q':'us.NDX'}
+INDEX_PE = {**VALUATIONS, 'O':'000001', 'E':'HSCEI'}
+
+
+def broad_indices(history, raw, now):
+    output = {}
+    today = now.date()
+    for k, symbol in INDEX_CODES.items():
+        # Do not mix an intraday value with previous closes.
+        def finished(d):
+            return d < str(today) or (d == str(today) and k not in 'SQ'
+                                       and now.hour >= (17 if k in 'HE' else 16))
+        try:
+            prices = series(((d,c) for d,_,c,_,_ in history[symbol] if finished(d)),today)
+            last = max(prices)
+            tail = list(prices.items())[-240:]
+            peak_date, peak = max(tail, key=lambda item: item[1])
+            row = output[k] = dict(date=last, close=prices[last], peak=peak, peakDate=peak_date,
+                                    day=round(100*(prices[last]/tail[-2][1]-1),5),
+                                    r20=round(100*(prices[last]/tail[-21][1]-1),5),
+                                    line=[p for _,p in tail])
+            idx = None
+            if k in BENCHMARKS:
+                idx = yahoo(raw['usd'+k], BENCHMARKS[k], today)
+                if last not in idx or abs(idx[last]/prices[last]-1) > .002:
+                    raise ValueError('index sources disagree')
+            estimates = valuation(raw['val'+k], INDEX_PE[k], last, idx)
+            if estimates['date'] == last:
+                row['valuation'] = estimates
+        except (TypeError, KeyError, ValueError, IndexError, AttributeError, ArithmeticError) as exc:
+            print('::warning::Index observation unavailable', symbol, type(exc).__name__)
+    print('Indices:', {k:(v['date'],v.get('valuation',{}).get('rank')) for k,v in output.items()})
+    return output
+
+
+
+
 def build(page, now, get, previous=None, base="2026-11"):
     today = now.date()
     previous = previous if isinstance(previous, dict) else {}
@@ -290,7 +328,7 @@ def build(page, now, get, previous=None, base="2026-11"):
             for k, code in [('G','480080'),('V','480081')]}
     for k, ticker in {**US, 'fx':'CNY=X'}.items():
         urls[k] = 'https://query1.finance.yahoo.com/v8/finance/chart/'+ticker+'?interval=1d&range=5y'
-    for k, code in VALUATIONS.items():
+    for k, code in INDEX_PE.items():
         urls['val'+k] = 'https://guzhi.suilang.net/i/'+code+'/data.json'
     end_ts = int(datetime(today.year, today.month, today.day, tzinfo=timezone.utc).timestamp())
     for k, ticker in BENCHMARKS.items():
@@ -322,7 +360,7 @@ def build(page, now, get, previous=None, base="2026-11"):
     for k, code in [('G','480080'),('V','480081')]:
         accept(k, lambda: cn(k,code))
 
-    result = dict(checked=now.strftime('%Y-%m-%d %H:%M'), items={})
+    result = dict(checked=now.strftime('%Y-%m-%d %H:%M'), items={}, indices=broad_indices(history,raw,now))
     try:
         fx = h10(raw['fed'])
         if max(fx) >= str(today) or (today-date.fromisoformat(max(fx))).days > 18:
